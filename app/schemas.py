@@ -1,26 +1,30 @@
+from enum import Enum
 from pydantic import BaseModel, Field
 
 
-class Shipment(BaseModel):
-    content: str = Field(
-        description="Contents of the shipment",
-        # max length of characters
-        max_length=200,
-        # can use min length as well
-        min_length=0,
-    )
-    weight: float = Field(
-        description="Weight of the shipment in kilograms (kg)",
-        # [l]ess than or [e]qual to
-        le=25,
-        # [g]reater than or [e]qual to
-        ge=1,
-    )
-    destination: int | None = Field(
-        description="Destination Zipcode. If not provided will be sent off to a random location",
-        # fixed default value
-        default=11000,
-        # or generate at runtime using default_factory
-        # here a random integer 
-        # default_factory=lambda : randint(11000, 11999),
-    )
+class ShipmentStatus(str, Enum):
+    placed = "placed"
+    in_transit = "in_transit"
+    out_for_delivery = "out_for_delivery"
+    delivered = "delivered"
+
+
+class BaseShipment(BaseModel):
+    content: str
+    weight: float = Field(le=25)
+    destination: int
+
+
+class ShipmentRead(BaseShipment):
+    status: ShipmentStatus
+
+
+class ShipmentCreate(BaseShipment):
+    pass
+    
+
+class ShipmentUpdate(BaseModel):
+    content: str | None = Field(default=None)
+    weight: float | None = Field(default=None, le=25)
+    destination: int | None = Field(default=None)
+    status: ShipmentStatus
